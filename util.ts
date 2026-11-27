@@ -591,33 +591,11 @@ declare global {
   }
 }
 
-const prettifyXSLT = new DOMParser().parseFromString(
-  [
-    // describes how we want to modify the XML - indent everything
-    '<xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform">',
-    '  <xsl:strip-space elements="*"/>',
-    '  <xsl:template match="para[content-style][not(text())]">',
-    '    <xsl:value-of select="normalize-space(.)"/>',
-    '  </xsl:template>',
-    '  <xsl:template match="node()|@*">',
-    '    <xsl:copy><xsl:apply-templates select="node()|@*"/></xsl:copy>',
-    '  </xsl:template>',
-    '  <xsl:output indent="yes"/>',
-    '</xsl:stylesheet>',
-  ].join('\n'),
-  'application/xml'
-);
-let xsltProcessor: XSLTProcessor;
-if (!navigator.userAgent.toLowerCase().includes('firefox')) {
-  xsltProcessor = new XSLTProcessor();
-  xsltProcessor.importStylesheet(prettifyXSLT);
-}
-
 export function prettyPrint(xmlDoc: XMLDocument | Element): string {
-  const doc = xsltProcessor
-    ? xsltProcessor.transformToDocument(xmlDoc)
-    : xmlDoc;
-  return new XMLSerializer().serializeToString(doc);
+  // Browser XSLT support was removed in Chrome 158 (November 2026); Firefox
+  // removed it earlier. The identity transform was only used to indent the
+  // exported SVG, so serialize directly instead.
+  return new XMLSerializer().serializeToString(xmlDoc);
 }
 
 export const robotoDataURL =
